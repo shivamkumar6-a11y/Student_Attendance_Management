@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 800px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        h1, h2 {
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        h1 { font-size: 28px; }
+        h2 { font-size: 22px; margin-bottom: 15px; border-bottom: 2px solid #1e3c72; padding-bottom: 10px;}
+
+        .controls-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: #f4f7f6;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .date-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .date-picker-wrapper input[type="date"] {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input[type="text"]:focus {
+            border-color: #2a5298;
+            outline: none;
+        }
+
+        .btn-add {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .btn-add:hover { background-color: #27ae60; }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #27ae60;
+            color: white;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        th:first-child { border-top-left-radius: 8px; }
+        th:last-child { border-top-right-radius: 8px; }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 15px;
+            color: #333;
+            vertical-align: middle;
+        }
+
+        tr:hover { background-color: #f9f9f9; }
+
+        .empty-placeholder td {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .status-present { background-color: #d4edda; color: #155724; }
+        .status-absent { background-color: #f8d7da; color: #721c24; }
+
+        .action-buttons { display: flex; gap: 8px; }
+
+        .btn-status {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-status:hover { opacity: 0.9; }
+        .btn-p { background-color: #2ecc71; color: white; }
+        .btn-a { background-color: #e74c3c; color: white; }
+
+        .save-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-save {
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+        }
+
+        .btn-save:hover { background-color: #d35400; }
+
+        .report-container {
+            display: none;
+            background: white;
+            width: 100%;
+            max-width: 800px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        .report-summary-box {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .report-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .report-list-box {
+            padding: 15px;
+            border-radius: 8px;
+            min-height: 100px;
+        }
+
+        .present-box { background-color: #e8f5e9; border-left: 5px solid #2ecc71; }
+        .absent-box { background-color: #ffebee; border-left: 5px solid #e74c3c; }
+
+        .report-list-box h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .report-list-box ul {
+            list-style-type: none;
+            padding-left: 5px;
+        }
+
+        .report-list-box li {
+            padding: 5px 0;
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <h1>Student Attendance Management System</h1>
+
+        <div class="controls-section">
+            <div class="date-picker-wrapper">
+                <label for="attendance-date">Select Date:</label>
+                <input type="date" id="attendance-date">
+            </div>
+            <div class="input-group">
+                <input type="text" id="student-name-input" placeholder="Enter student name...">
+                <button class="btn-add" id="btn-add-student">Add Student</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">Roll No.</th>
+                        <th style="width: 50%;">Student Name</th>
+                        <th style="width: 35%;">Status / Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="attendance-table-body">
+                    <tr class="empty-placeholder" id="no-data-row">
+                        <td colspan="3">No students added yet. Please add a student above.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="save-container">
+            <button class="btn-save" id="btn-save-attendance">Save Attendance</button>
+        </div>
+    </div>
+
+    <div class="report-container" id="report-section">
+        <h2>Attendance Report Detail</h2>
+        <p style="text-align: center; margin-bottom: 15px; color: #555;">
+            Report Generated for Date: <strong id="report-date-display"></strong>
+        </p>
+        
+        <div class="report-summary-box">
+            <span style="color: #27ae60;">Total Present: <span id="total-p-count">0</span></span>
+            <span style="color: #c0392b;">Total Absent: <span id="total-a-count">0</span></span>
+        </div>
+
+        <div class="report-split">
+            <div class="report-list-box present-box">
+                <h3 style="color: #27ae60;">✔ Present Students</h3>
+                <ul id="present-students-list"></ul>
+            </div>
+
+            <div class="report-list-box absent-box">
+                <h3 style="color: #c0392b;">✖ Absent Students</h3>
+                <ul id="absent-students-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('attendance-date').valueAsDate = new Date();
+        let rollNoCounter = 1;
+
+        function updateStatus(button, status) {
+            const tdElement = button.closest('td');
+            const badge = tdElement.querySelector('.status-badge');
+            badge.textContent = status;
+            
+            if (status === 'Present') {
+                badge.className = 'status-badge status-present';
+            } else {
+                badge.className = 'status-badge status-absent';
+            }
+        }
+
+        document.getElementById('btn-add-student').addEventListener('click', function() {
+            const nameInput = document.getElementById('student-name-input');
+            const studentName = nameInput.value.trim();
+
+            if (studentName === "") {
+                alert("Please enter a valid student name.");
+                return;
+            }
+
+            const tableBody = document.getElementById('attendance-table-body');
+            const placeholderRow = document.getElementById('no-data-row');
+            
+            if (placeholderRow) { placeholderRow.remove(); }
+            
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>${rollNoCounter++}</td>
+                <td class="student-name-cell">${studentName}</td>
+                <td>
+                    <div class="status-badge status-present">Present</div>
+                    <div class="action-buttons">
+                        <button class="btn-status btn-p" onclick="updateStatus(this, 'Present')">Present</button>
+                        <button class="btn-status btn-a" onclick="updateStatus(this, 'Absent')">Absent</button>
+                    </div>
+                </td>
+            `;
+            
+            tableBody.appendChild(newRow);
+            nameInput.value = "";
+        });
+
+        document.getElementById('student-name-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') { document.getElementById('btn-add-student').click(); }
+        });
+
+        document.getElementById('btn-save-attendance').addEventListener('click', function() {
+            const rows = document.querySelectorAll('#attendance-table-body tr');
+            
+            if (rows.length === 0 || rows[0].id === 'no-data-row') {
+                alert("Please add at least one student before saving.");
+                return;
+            }
+
+            let presentCount = 0;
+            let absentCount = 0;
+            
+            const presentList = document.getElementById('present-students-list');
+            const absentList = document.getElementById('absent-students-list');
+            
+            presentList.innerHTML = "";
+            absentList.innerHTML = "";
+
+            rows.forEach(row => {
+                const rollNo = row.cells[0].textContent;
+                const name = row.querySelector('.student-name-cell').textContent;
+                const status = row.querySelector('.status-badge').textContent;
+
+                const li = document.createElement('li');
+                li.textContent = `Roll ${rollNo}: ${name}`;
+
+                if (status === 'Present') {
+                    presentCount++;
+                    presentList.appendChild(li);
+                } else {
+                    absentCount++;
+                    absentList.appendChild(li);
+                }
+            });
+
+            document.getElementById('total-p-count').textContent = presentCount;
+            document.getElementById('total-a-count').textContent = absentCount;
+            
+            const selectedDate = document.getElementById('attendance-date').value;
+            const formattedDate = new Date(selectedDate).toLocaleDateString('en-US', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+            document.getElementById('report-date-display').textContent = formattedDate;
+
+            const reportSection = document.getElementById('report-section');
+            reportSection.style.display = 'block';
+            reportSection.scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
